@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster - Create & Take Quizzes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .pulse-success {
+            animation: pulseSuccess 0.6s ease-in-out;
+        }
+        @keyframes pulseSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50 min-h-full">
+    <div class="min-h-full">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-lg border-b-2 border-purple-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-purple-600">🧠 QuizMaster</h1>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button id="loginBtn" class="text-purple-600 hover:text-purple-800 px-3 py-2 rounded-md text-sm font-medium">Login</button>
+                        <button id="registerBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md text-sm font-medium">Register</button>
+                        <div id="userMenu" class="hidden flex items-center space-x-4">
+                            <span id="welcomeUser" class="text-gray-700"></span>
+                            <button id="logoutBtn" class="text-red-600 hover:text-red-800 px-3 py-2 rounded-md text-sm font-medium">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <!-- Home Page -->
+            <div id="homePage" class="fade-in">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">Welcome to QuizMaster</h2>
+                    <p class="text-xl text-gray-600 mb-8">Create engaging quizzes or test your knowledge with quizzes from the community</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button id="createQuizBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200">
+                            ✏️ Create Quiz
+                        </button>
+                        <button id="browseQuizzesBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200">
+                            📚 Browse Quizzes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Featured Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <div class="text-3xl font-bold text-purple-600" id="totalQuizzes">0</div>
+                        <div class="text-gray-600">Total Quizzes</div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="totalUsers">0</div>
+                        <div class="text-gray-600">Registered Users</div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <div class="text-3xl font-bold text-green-600" id="totalAttempts">0</div>
+                        <div class="text-gray-600">Quiz Attempts</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login/Register Modal -->
+            <div id="authModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 id="authTitle" class="text-2xl font-bold text-gray-900">Login</h3>
+                        <button id="closeAuthModal" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <form id="authForm">
+                        <div class="mb-4">
+                            <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                            <input type="text" id="username" name="username" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" id="password" name="password" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-md font-medium">
+                            <span id="authSubmitText">Login</span>
+                        </button>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <button id="switchAuthMode" class="text-purple-600 hover:text-purple-800 text-sm">
+                            <span id="switchAuthText">Don't have an account? Register</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Creation Page -->
+            <div id="createQuizPage" class="hidden fade-in">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-3xl font-bold text-gray-900">Create New Quiz</h2>
+                            <button id="backToHome" class="text-purple-600 hover:text-purple-800 font-medium">← Back to Home</button>
+                        </div>
+                        
+                        <form id="quizForm">
+                            <div class="mb-6">
+                                <label for="quizTitle" class="block text-sm font-medium text-gray-700 mb-2">Quiz Title</label>
+                                <input type="text" id="quizTitle" name="quizTitle" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Enter quiz title">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="quizDescription" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <textarea id="quizDescription" name="quizDescription" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Brief description of your quiz"></textarea>
+                            </div>
+
+                            <div id="questionsContainer">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-xl font-semibold text-gray-800">Questions</h3>
+                                    <button type="button" id="addQuestionBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium">+ Add Question</button>
+                                </div>
+                                <div id="questionsList"></div>
+                            </div>
+
+                            <div class="mt-8 flex gap-4">
+                                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-md font-medium">Save Quiz</button>
+                                <button type="button" id="previewQuizBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md font-medium">Preview Quiz</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Browse Page -->
+            <div id="browseQuizzesPage" class="hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-900">Available Quizzes</h2>
+                    <button id="backToHomeFromBrowse" class="text-purple-600 hover:text-purple-800 font-medium">← Back to Home</button>
+                </div>
+                
+                <div class="mb-6">
+                    <input type="text" id="searchQuizzes" placeholder="Search quizzes..." class="w-full max-w-md px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+
+                <div id="quizzesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- Quiz Taking Page -->
+            <div id="takeQuizPage" class="hidden fade-in">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 id="quizTitleDisplay" class="text-3xl font-bold text-gray-900"></h2>
+                                <p id="quizDescriptionDisplay" class="text-gray-600 mt-2"></p>
+                            </div>
+                            <button id="backToBrowse" class="text-purple-600 hover:text-purple-800 font-medium">← Back to Quizzes</button>
+                        </div>
+
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium text-gray-700">Progress</span>
+                                <span id="questionProgress" class="text-sm text-gray-500">1 of 5</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="progressBar" class="bg-purple-600 h-2 rounded-full transition-all duration-300" style="width: 20%"></div>
+                            </div>
+                        </div>
+
+                        <div id="questionContainer" class="mb-8">
+                            <h3 id="currentQuestion" class="text-xl font-semibold text-gray-800 mb-6"></h3>
+                            <div id="answersContainer" class="space-y-3"></div>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <button id="prevQuestionBtn" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                            <button id="nextQuestionBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+                            <button id="submitQuizBtn" class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium">Submit Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Results Page -->
+            <div id="resultsPage" class="hidden fade-in">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <div class="text-center mb-8">
+                            <div id="scoreDisplay" class="text-6xl font-bold text-purple-600 mb-4">85%</div>
+                            <h2 class="text-3xl font-bold text-gray-900 mb-2">Quiz Complete!</h2>
+                            <p id="scoreMessage" class="text-xl text-gray-600">Great job! You scored above average.</p>
+                        </div>
+
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Review Your Answers</h3>
+                            <div id="reviewContainer" class="space-y-6"></div>
+                        </div>
+
+                        <div class="flex gap-4 justify-center">
+                            <button id="retakeQuizBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-md font-medium">Retake Quiz</button>
+                            <button id="backToQuizzesFromResults" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md font-medium">Browse More Quizzes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let quizzes = [];
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let users = [];
+        let isAuthMode = 'login'; // 'login' or 'register'
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateStats();
+            showPage('homePage');
+            
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserInterface();
+            }
+        });
+
+        // Data Management
+        function loadData() {
+            const savedQuizzes = localStorage.getItem('quizzes');
+            const savedUsers = localStorage.getItem('users');
+            
+            if (savedQuizzes) {
+                quizzes = JSON.parse(savedQuizzes);
+            } else {
+                // Sample quizzes
+                quizzes = [
+                    {
+                        id: 1,
+                        title: "General Knowledge",
+                        description: "Test your general knowledge with these fun questions!",
+                        author: "QuizMaster",
+                        questions: [
+                            {
+                                question: "What is the capital of France?",
+                                options: ["London", "Berlin", "Paris", "Madrid"],
+                                correct: 2
+                            },
+                            {
+                                question: "Which planet is known as the Red Planet?",
+                                options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                                correct: 1
+                            }
+                        ],
+                        attempts: 15
+                    }
+                ];
+                saveData();
+            }
+            
+            if (savedUsers) {
+                users = JSON.parse(savedUsers);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('quizzes', JSON.stringify(quizzes));
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function updateStats() {
+            document.getElementById('totalQuizzes').textContent = quizzes.length;
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalAttempts').textContent = quizzes.reduce((sum, quiz) => sum + (quiz.attempts || 0), 0);
+        }
+
+        // Page Navigation
+        function showPage(pageId) {
+            const pages = ['homePage', 'createQuizPage', 'browseQuizzesPage', 'takeQuizPage', 'resultsPage'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // Authentication
+        function updateUserInterface() {
+            if (currentUser) {
+                document.getElementById('loginBtn').classList.add('hidden');
+                document.getElementById('registerBtn').classList.add('hidden');
+                document.getElementById('userMenu').classList.remove('hidden');
+                document.getElementById('welcomeUser').textContent = `Welcome, ${currentUser.username}!`;
+            } else {
+                document.getElementById('loginBtn').classList.remove('hidden');
+                document.getElementById('registerBtn').classList.remove('hidden');
+                document.getElementById('userMenu').classList.add('hidden');
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            isAuthMode = 'login';
+            document.getElementById('authTitle').textContent = 'Login';
+            document.getElementById('authSubmitText').textContent = 'Login';
+            document.getElementById('switchAuthText').textContent = "Don't have an account? Register";
+            document.getElementById('authModal').classList.remove('hidden');
+        });
+
+        document.getElementById('registerBtn').addEventListener('click', () => {
+            isAuthMode = 'register';
+            document.getElementById('authTitle').textContent = 'Register';
+            document.getElementById('authSubmitText').textContent = 'Register';
+            document.getElementById('switchAuthText').textContent = "Already have an account? Login";
+            document.getElementById('authModal').classList.remove('hidden');
+        });
+
+        document.getElementById('switchAuthMode').addEventListener('click', () => {
+            if (isAuthMode === 'login') {
+                isAuthMode = 'register';
+                document.getElementById('authTitle').textContent = 'Register';
+                document.getElementById('authSubmitText').textContent = 'Register';
+                document.getElementById('switchAuthText').textContent = "Already have an account? Login";
+            } else {
+                isAuthMode = 'login';
+                document.getElementById('authTitle').textContent = 'Login';
+                document.getElementById('authSubmitText').textContent = 'Login';
+                document.getElementById('switchAuthText').textContent = "Don't have an account? Register";
+            }
+        });
+
+        document.getElementById('closeAuthModal').addEventListener('click', () => {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authForm').reset();
+        });
+
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (isAuthMode === 'register') {
+                const existingUser = users.find(u => u.username === username);
+                if (existingUser) {
+                    alert('Username already exists!');
+                    return;
+                }
+                const newUser = { id: Date.now(), username, password };
+                users.push(newUser);
+                currentUser = newUser;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                saveData();
+                updateStats();
+            } else {
+                const user = users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    alert('Invalid credentials!');
+                    return;
+                }
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+
+            updateUserInterface();
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authForm').reset();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserInterface();
+            showPage('homePage');
+        });
+
+        document.getElementById('createQuizBtn').addEventListener('click', () => {
+            if (!currentUser) {
+                alert('Please login to create a quiz!');
+                return;
+            }
+            showPage('createQuizPage');
+            initializeQuizCreation();
+        });
+
+        document.getElementById('browseQuizzesBtn').addEventListener('click', () => {
+            showPage('browseQuizzesPage');
+            displayQuizzes();
+        });
+
+        document.getElementById('backToHome').addEventListener('click', () => {
+            showPage('homePage');
+        });
+
+        document.getElementById('backToHomeFromBrowse').addEventListener('click', () => {
+            showPage('homePage');
+        });
+
+        document.getElementById('backToBrowse').addEventListener('click', () => {
+            showPage('browseQuizzesPage');
+            displayQuizzes();
+        });
+
+        document.getElementById('backToQuizzesFromResults').addEventListener('click', () => {
+            showPage('browseQuizzesPage');
+            displayQuizzes();
+        });
+
+        // Quiz Creation
+        function initializeQuizCreation() {
+            document.getElementById('quizForm').reset();
+            document.getElementById('questionsList').innerHTML = '';
+            addQuestion();
+        }
+
+        let questionCount = 0;
+
+        document.getElementById('addQuestionBtn').addEventListener('click', addQuestion);
+
+        function addQuestion() {
+            questionCount++;
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'border border-gray-200 rounded-lg p-6 mb-4 slide-in';
+            questionDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Question ${questionCount}</h4>
+                    <button type="button" class="text-red-600 hover:text-red-800 remove-question">Remove</button>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Question Text</label>
+                    <input type="text" class="question-text w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Option A</label>
+                        <input type="text" class="option-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Option B</label>
+                        <input type="text" class="option-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Option C</label>
+                        <input type="text" class="option-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Option D</label>
+                        <input type="text" class="option-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Correct Answer</label>
+                    <select class="correct-answer w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                        <option value="">Select correct answer</option>
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                </div>
+            `;
+
+            questionDiv.querySelector('.remove-question').addEventListener('click', () => {
+                questionDiv.remove();
+                updateQuestionNumbers();
+            });
+
+            document.getElementById('questionsList').appendChild(questionDiv);
+        }
+
+        function updateQuestionNumbers() {
+            const questions = document.querySelectorAll('#questionsList > div');
+            questions.forEach((question, index) => {
+                question.querySelector('h4').textContent = `Question ${index + 1}`;
+            });
+            questionCount = questions.length;
+        }
+
+        document.getElementById('quizForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('quizTitle').value;
+            const description = document.getElementById('quizDescription').value;
+            const questionElements = document.querySelectorAll('#questionsList > div');
+            
+            if (questionElements.length === 0) {
+                alert('Please add at least one question!');
+                return;
+            }
+
+            const questions = [];
+            let isValid = true;
+
+            questionElements.forEach((questionEl) => {
+                const questionText = questionEl.querySelector('.question-text').value;
+                const options = Array.from(questionEl.querySelectorAll('.option-input')).map(input => input.value);
+                const correctIndex = parseInt(questionEl.querySelector('.correct-answer').value);
+
+                if (!questionText || options.some(opt => !opt) || isNaN(correctIndex)) {
+                    isValid = false;
+                    return;
+                }
+
+                questions.push({
+                    question: questionText,
+                    options: options,
+                    correct: correctIndex
+                });
+            });
+
+            if (!isValid) {
+                alert('Please fill in all fields for each question!');
+                return;
+            }
+
+            const newQuiz = {
+                id: Date.now(),
+                title,
+                description,
+                author: currentUser.username,
+                questions,
+                attempts: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            quizzes.push(newQuiz);
+            saveData();
+            updateStats();
+
+            alert('Quiz created successfully!');
+            showPage('homePage');
+        });
+
+        // Quiz Display
+        function displayQuizzes() {
+            const container = document.getElementById('quizzesList');
+            container.innerHTML = '';
+
+            const filteredQuizzes = quizzes.filter(quiz => {
+                const searchTerm = document.getElementById('searchQuizzes').value.toLowerCase();
+                return quiz.title.toLowerCase().includes(searchTerm) || 
+                       quiz.description.toLowerCase().includes(searchTerm);
+            });
+
+            filteredQuizzes.forEach(quiz => {
+                const quizCard = document.createElement('div');
+                quizCard.className = 'bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200 cursor-pointer';
+                quizCard.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">${quiz.title}</h3>
+                    <p class="text-gray-600 mb-4">${quiz.description}</p>
+                    <div class="flex justify-between items-center text-sm text-gray-500 mb-4">
+                        <span>By ${quiz.author}</span>
+                        <span>${quiz.questions.length} questions</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">${quiz.attempts || 0} attempts</span>
+                        <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md font-medium take-quiz-btn">
+                            Take Quiz
+                        </button>
+                    </div>
+                `;
+
+                quizCard.querySelector('.take-quiz-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    startQuiz(quiz);
+                });
+
+                container.appendChild(quizCard);
+            });
+
+            if (filteredQuizzes.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8">No quizzes found. Create the first one!</div>';
+            }
+        }
+
+        document.getElementById('searchQuizzes').addEventListener('input', displayQuizzes);
+
+        // Quiz Taking
+        function startQuiz(quiz) {
+            currentQuiz = quiz;
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quiz.questions.length).fill(null);
+            
+            document.getElementById('quizTitleDisplay').textContent = quiz.title;
+            document.getElementById('quizDescriptionDisplay').textContent = quiz.description;
+            
+            showPage('takeQuizPage');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = currentQuiz.questions[currentQuestionIndex];
+            const totalQuestions = currentQuiz.questions.length;
+            
+            document.getElementById('currentQuestion').textContent = question.question;
+            document.getElementById('questionProgress').textContent = `${currentQuestionIndex + 1} of ${totalQuestions}`;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors duration-200';
+                answerDiv.innerHTML = `
+                    <input type="radio" id="answer${index}" name="answer" value="${index}" class="mr-3 text-purple-600 focus:ring-purple-500">
+                    <label for="answer${index}" class="flex-1 cursor-pointer">${option}</label>
+                `;
+                
+                if (userAnswers[currentQuestionIndex] === index) {
+                    answerDiv.querySelector('input').checked = true;
+                    answerDiv.classList.add('bg-purple-50', 'border-purple-300');
+                }
+                
+                answerDiv.addEventListener('click', () => {
+                    const radio = answerDiv.querySelector('input');
+                    radio.checked = true;
+                    userAnswers[currentQuestionIndex] = index;
+                    
+                    // Update visual feedback
+                    document.querySelectorAll('#answersContainer > div').forEach(div => {
+                        div.classList.remove('bg-purple-50', 'border-purple-300');
+                    });
+                    answerDiv.classList.add('bg-purple-50', 'border-purple-300');
+                });
+                
+                answersContainer.appendChild(answerDiv);
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prevQuestionBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextQuestionBtn').style.display = currentQuestionIndex === totalQuestions - 1 ? 'none' : 'block';
+            document.getElementById('submitQuizBtn').style.display = currentQuestionIndex === totalQuestions - 1 ? 'block' : 'none';
+        }
+
+        document.getElementById('prevQuestionBtn').addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        });
+
+        document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+            if (currentQuestionIndex < currentQuiz.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        });
+
+        document.getElementById('submitQuizBtn').addEventListener('click', () => {
+            const unanswered = userAnswers.findIndex(answer => answer === null);
+            if (unanswered !== -1) {
+                alert(`Please answer question ${unanswered + 1} before submitting.`);
+                return;
+            }
+            
+            // Update quiz attempts
+            const quizIndex = quizzes.findIndex(q => q.id === currentQuiz.id);
+            if (quizIndex !== -1) {
+                quizzes[quizIndex].attempts = (quizzes[quizIndex].attempts || 0) + 1;
+                saveData();
+                updateStats();
+            }
+            
+            showResults();
+        });
+
+        // Quiz Results
+        function showResults() {
+            let correctAnswers = 0;
+            
+            currentQuiz.questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctAnswers++;
+                }
+            });
+            
+            const percentage = Math.round((correctAnswers / currentQuiz.questions.length) * 100);
+            
+            document.getElementById('scoreDisplay').textContent = `${percentage}%`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excellent! You\'re a quiz master! 🏆';
+            } else if (percentage >= 70) {
+                message = 'Great job! You scored above average! 👏';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Keep practicing! 💪';
+            } else {
+                message = 'Don\'t give up! Try again to improve! 📚';
+            }
+            
+            document.getElementById('scoreMessage').textContent = message;
+            
+            // Display review
+            const reviewContainer = document.getElementById('reviewContainer');
+            reviewContainer.innerHTML = '';
+            
+            currentQuiz.questions.forEach((question, index) => {
+                const isCorrect = userAnswers[index] === question.correct;
+                const reviewDiv = document.createElement('div');
+                reviewDiv.className = `border rounded-lg p-4 ${isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`;
+                
+                reviewDiv.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 mr-3">
+                            ${isCorrect ? '✅' : '❌'}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">Question ${index + 1}: ${question.question}</h4>
+                            <p class="text-sm text-gray-600 mb-2">Your answer: <span class="font-medium">${question.options[userAnswers[index]]}</span></p>
+                            ${!isCorrect ? `<p class="text-sm text-green-600">Correct answer: <span class="font-medium">${question.options[question.correct]}</span></p>` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                reviewContainer.appendChild(reviewDiv);
+            });
+            
+            showPage('resultsPage');
+        }
+
+        document.getElementById('retakeQuizBtn').addEventListener('click', () => {
+            startQuiz(currentQuiz);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'992980bff23d42ed',t:'MTc2MTE0MTQzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
